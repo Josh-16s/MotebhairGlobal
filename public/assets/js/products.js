@@ -33,7 +33,7 @@ window.PRODUCTS = [
     name: "Moteb Rose Moisturising Hair Spray",
     category: "Hair care",
     size: "250ml",
-    price: 20,
+    price: 20.99,
     images: ["assets/img/rose-spray-single.jpg", "assets/img/rose-spray-duo.jpg", "assets/img/rose-spray.jpg"],
     badge: "Our signature",
     featured: true,
