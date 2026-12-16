@@ -10,13 +10,27 @@ export default async (req) => {
   let body;
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
 
+  let lines;
+  try { lines = priceItems(body?.items); } catch (e) { return json({ error: e.message }, 400); }
+
   try {
-    const lines = priceItems(body.items);
     const c = body.customer || {};
     const collect = body.method === "collect";
     const fee = collect ? 0 : STORE.deliveryFee;
     const origin = new URL(req.url).origin;
     const ref = clip(body.ref, 20);
+
+    const items = lines.map((l) => `${l.qty} × ${l.label}`).join(", ");
+    const details = {
+      order_ref: ref,
+      items: clip(items, 480),
+      fulfilment: collect ? "COLLECT from the lounge" : "UK delivery",
+      customer_name: clip(c.name),
+      customer_email: clip(c.email),
+      customer_phone: clip(c.phone, 40),
+      delivery_address: collect ? "" : clip([c.address1, c.address2, c.city, c.postcode].map((v) => clip(v)).filter(Boolean).join(", "), 480),
+      notes: clip(c.notes, 480),
+    };
 
     const form = {
       mode: "payment",
@@ -28,13 +42,9 @@ export default async (req) => {
       "shipping_options[0][shipping_rate_data][display_name]": collect ? "Collect from the lounge (Bradford)" : "UK delivery",
       "shipping_options[0][shipping_rate_data][fixed_amount][amount]": String(Math.round(fee * 100)),
       "shipping_options[0][shipping_rate_data][fixed_amount][currency]": "gbp",
-      "metadata[order_ref]": ref,
-      "metadata[name]": clip(c.name),
-      "metadata[phone]": clip(c.phone, 40),
-      "metadata[fulfilment]": collect ? "Collect" : "Delivery",
-      "metadata[notes]": clip(c.notes, 480),
-      "payment_intent_data[description]": `Moteb order ${ref}`,
-      "payment_intent_data[metadata][order_ref]": ref,
+      "payment_intent_data[description]": clip(`Moteb order ${ref}: ${items} (${collect ? "collection" : "UK delivery"})`, 500),
+      // Stripe emails the customer a receipt here for real (live) payments
+      "payment_intent_data[receipt_email]": clip(c.email),
     };
     if (!collect) {
       Object.assign(form, {
@@ -47,6 +57,9 @@ export default async (req) => {
         "payment_intent_data[shipping][address][country]": "GB",
       });
     }
+    for (const [k, v] of Object.entries(details)) {
+      if (v) form[`metadata[${k}]`] = form[`payment_intent_data[metadata][${k}]`] = v;
+    }
     lines.forEach((l, i) => {
       form[`line_items[${i}][quantity]`] = String(l.qty);
       form[`line_items[${i}][price_data][currency]`] = "gbp";
@@ -57,7 +70,9 @@ export default async (req) => {
     const session = await stripe("checkout/sessions", { method: "POST", form });
     return json({ url: session.url });
   } catch (e) {
-    return json({ error: e.message || "Could not start payment." }, 400);
+    if (/email/i.test(e.param || "")) return json({ error: "Please check your email address." }, 400);
+    console.error("Stripe checkout failed:", e.message);
+    return json({ error: "payment-unavailable" }, 502);
   }
 };
 

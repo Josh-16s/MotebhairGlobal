@@ -35,6 +35,6 @@ export async function stripe(path, { method = "GET", form } = {}) {
     body: form ? new URLSearchParams(form).toString() : undefined,
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data?.error?.message || "Stripe error");
+  if (!res.ok) throw Object.assign(new Error(data?.error?.message || "Stripe error"), { param: data?.error?.param });
   return data;
 }

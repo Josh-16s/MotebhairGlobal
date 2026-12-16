@@ -1,4 +1,4 @@
-/* Checkout: shows the order summary and emails the order to the shop */
+/* Checkout: shows the order summary and sends the customer to Stripe to pay */
 (function () {
   const { Cart, money, esc, delivery } = window.Moteb, S = window.STORE;
   const root = document.querySelector("[data-checkout]");
@@ -39,31 +39,14 @@
     }
   });
 
-  /* ---------- Email the order to the shop ---------- */
-  async function emailOrder(order) {
-    const res = await fetch(`https://formsubmit.co/ajax/${S.orderEmail}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(order),
-      keepalive: true, // carry on sending if the customer leaves the page
-      signal: AbortSignal.timeout(40000),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || String(data.success) !== "true") throw new Error(data.message || "Send failed");
-  }
-  const mailtoFor = (order) => `mailto:${S.orderEmail}?subject=${encodeURIComponent(order._subject)}&body=${encodeURIComponent(
-    Object.entries(order).filter(([k]) => !k.startsWith("_")).map(([k, v]) => `${k}: ${v}`).join("\n"))}`;
-
-  function thankYou({ ref, name, email, total, paid }) {
+  function thankYou({ ref, name, email, total }) {
     Cart.clear();
     window.onCartChange = null;
     root.innerHTML = `<div class="done">
       <div class="tick">✓</div>
       <span class="eyebrow">Order ${esc(ref)}</span>
       <h1>Thank you${name ? ", " + esc(name) : ""}!</h1>
-      <p class="muted">${paid
-        ? `Your payment was successful and your order is confirmed. A receipt is on its way to <b>${esc(email)}</b>, and we'll let you know when your order is on its way.`
-        : `Your order has been sent to us. We'll email you at <b>${esc(email)}</b> shortly to confirm it and send payment details.`}</p>
+      <p class="muted">Your payment was successful and your order is confirmed. A receipt is on its way to <b>${esc(email)}</b>, and we'll let you know when your order is on its way.</p>
       <p class="muted">Order total: <b>${money(total)}</b></p>
       <a class="btn" href="index.html">Back to Moteb</a></div>`;
     window.scrollTo(0, 0);
@@ -80,30 +63,8 @@
     msg.className = "form-msg muted"; msg.textContent = "";
 
     const f = Object.fromEntries(new FormData(form));
-    const sub = Cart.subtotal(), del = delivery(sub, f.method), total = sub + del;
     const ref = "MGH-" + Date.now().toString(36).toUpperCase().slice(-6);
     const name = `${f.first_name} ${f.last_name}`;
-    const items = lines.map((l) => `${l.qty} × ${l.p.name}${l.option ? ` (${l.p.optionLabel || "Option"}: ${l.option})` : ""} @ ${money(l.unit)} = ${money(l.total)}`).join("\n");
-    const address = f.method === "collect" ? "COLLECTION from the lounge" : [f.address1, f.address2, f.city, f.postcode].filter(Boolean).join(", ");
-    const order = {
-      _subject: `New order ${ref} — ${name} — ${money(total)}`,
-      _template: "table",
-      _captcha: "false",
-      _replyto: f.email,
-      "Order reference": ref,
-      "Customer name": name,
-      Email: f.email,
-      Phone: f.phone,
-      Fulfilment: f.method === "collect" ? "Collect from lounge" : "UK delivery",
-      "Delivery address": address,
-      Items: items,
-      Subtotal: money(sub),
-      Delivery: del ? money(del) : "Free",
-      Total: money(total),
-      Notes: f.notes || "—",
-    };
-
-    // 1) Try card payment through Stripe
     try {
       const res = await fetch("/api/create-checkout", {
         method: "POST",
@@ -116,32 +77,18 @@
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.url) {
-        sessionStorage.setItem("moteb_pending", JSON.stringify({ order, ref, first: f.first_name, email: f.email, total }));
+        sessionStorage.setItem("moteb_pending", JSON.stringify({ ref, first: f.first_name, email: f.email }));
         location.href = data.url;
         return;
       }
-      // Payments switched on but something about the order was wrong: tell the customer
+      // Something about the order needs fixing (for example the email address): tell the customer
       if (res.status === 400 && data.error) throw Object.assign(new Error(data.error), { show: true });
-      // Otherwise (payments not set up yet), fall through to ordering by email
+      throw new Error("Payment unavailable");
     } catch (err) {
-      if (err.show) {
-        msg.className = "form-msg err"; msg.textContent = err.message;
-        btn.disabled = false; btn.textContent = "Continue to payment";
-        return;
-      }
-    }
-
-    // 2) Fallback: send the order by email and pay later
-    btn.textContent = "Sending your order…";
-    order._subject = `New order ${ref} (PAYMENT PENDING) — ${name} — ${money(total)}`;
-    order.Payment = "Not paid yet — please send payment details";
-    try {
-      await emailOrder(order);
-      thankYou({ ref, name: f.first_name, email: f.email, total, paid: false });
-    } catch {
       msg.className = "form-msg err";
-      msg.innerHTML = `We couldn't send your order just now. <a href="${mailtoFor(order)}" style="text-decoration:underline">Tap here to email it to us instead</a>. Everything is already filled in.`;
-      btn.disabled = false; btn.textContent = "Try again";
+      if (err.show) msg.textContent = err.message;
+      else msg.innerHTML = `Sorry, we couldn't open the payment page, and you haven't been charged. Please try again, or <a href="mailto:${esc(S.orderEmail)}" style="text-decoration:underline">email us</a> and we'll help.`;
+      btn.disabled = false; btn.textContent = "Continue to payment";
     }
   });
 
@@ -166,13 +113,7 @@
     }
     sessionStorage.removeItem("moteb_pending");
     history.replaceState(null, "", "checkout.html");
-    thankYou({ ref: st.ref || pending?.ref || "", name: pending?.first, email: st.email || pending?.email, total: st.total, paid: true });
-    // Email the paid order to the shop in the background, so a slow email service never holds up the customer.
-    // The order is also saved in Stripe, whatever happens here.
-    if (pending && sessionStorage.getItem("moteb_sent") !== id) {
-      const o = { ...pending.order, _subject: `PAID order ${st.ref || pending.ref} — ${pending.order["Customer name"]} — ${money(st.total)}`, Payment: `PAID by card via Stripe (${st.payment || id})`, Total: money(st.total) };
-      try { await emailOrder(o); sessionStorage.setItem("moteb_sent", id); } catch (err) { console.warn("Order email not confirmed:", err.message); }
-    }
+    thankYou({ ref: st.ref || pending?.ref || "", name: pending?.first, email: st.email || pending?.email, total: st.total });
   }
 
   summary();

@@ -20,9 +20,15 @@ and change `plan: free` in `render.yaml` to match.
 
 ## 3. Test it
 1. Buy a bottle with card `4242 4242 4242 4242`, any future expiry date and any CVC. No real money moves.
-2. The first order makes FormSubmit email an activation link to motebgloballtd@gmail.com. Click it once.
-   That first order's details may not arrive until it is activated, so place a second test order to check.
-3. In Stripe's settings, turn on receipts for customers and successful-payment emails for the owner.
+2. In Stripe, open **Payments** (test mode) and click the order. The items, name, phone, address and notes
+   are in the payment's description and **Metadata**.
+
+### Order emails (sent by Stripe)
+- **For the owner:** in her own Stripe profile, open **Communication preferences** and turn on emails for
+  **successful payments**. They go to the email address she signs in to Stripe with.
+- **For customers:** Stripe sends a receipt for each live payment. Add the business name, support email and logo
+  in Stripe's business and branding settings so the receipt looks right.
+- Stripe doesn't normally send these emails for test payments.
 
 ## 4. Connect motebglobalhairlounge.uk
 The domain can stay at Squarespace.
@@ -43,11 +49,9 @@ and the pages and Stripe both use the new price.
 ## How an order works
 - The customer enters their details, pays on Stripe's page, then returns to a thank-you page.
 - The server works out the price itself, so it can't be changed in the browser.
-- Stripe records the payment, and the order details are emailed to motebgloballtd@gmail.com.
-- The order email is sent from the thank-you page. If a customer closes the browser before it loads, that email
-  isn't sent, so always treat **Stripe → Payments** as the full list. The name, phone, notes and delivery address
-  are saved there too.
-- If no Stripe key is set, orders are emailed marked "PAYMENT PENDING".
+- Stripe saves the payment with the full order details, and emails the owner that a payment has arrived.
+- **Stripe → Payments** is the full list of orders to pack.
+- If Stripe can't be reached, the customer is told they haven't been charged and is asked to try again.
 
 ## Run it on a computer
 `npm start`, then open http://localhost:3000
