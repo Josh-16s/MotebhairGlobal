@@ -4,9 +4,7 @@
   const root = document.querySelector("[data-checkout]");
   const form = document.getElementById("order-form");
   const sumEl = document.querySelector("[data-summary]");
-  const addrFields = document.querySelector("[data-address-fields]");
   const msg = form.querySelector(".form-msg");
-  const method = () => form.method.value;
 
   document.querySelector("[data-deliv-note]").textContent =
     S.deliveryFee ? money(S.deliveryFee) : "Free";
@@ -17,27 +15,18 @@
       root.innerHTML = `<div class="done"><h1>Your bag is empty</h1><p class="muted">Add something you love, then come back here to check out.</p><a class="btn" href="shop.html">Shop now</a></div>`;
       return;
     }
-    const sub = Cart.subtotal(), del = delivery(sub, method());
+    const sub = Cart.subtotal(), del = delivery(sub);
     sumEl.innerHTML = lines.map((l) => `
       <div class="sum-line"><img src="${esc(l.p.images[0])}" alt="">
         <div>${esc(l.p.name)}<small>${l.option ? esc(l.option) + " · " : ""}Qty ${l.qty}</small></div>
         <b>${money(l.total)}</b></div>`).join("") + `
       <div class="totals">
         <div><span>Subtotal</span><span>${money(sub)}</span></div>
-        <div><span>${method() === "collect" ? "Collection" : "Delivery"}</span><span>${del ? money(del) : "Free"}</span></div>
+        <div><span>UK delivery</span><span>${del ? money(del) : "Free"}</span></div>
         <div class="grand"><span>Total</span><span>${money(sub + del)}</span></div>
       </div>`;
   }
   window.onCartChange = summary;
-
-  form.addEventListener("change", (e) => {
-    if (e.target.name === "method") {
-      const collect = method() === "collect";
-      addrFields.hidden = collect;
-      addrFields.querySelectorAll("[required], [data-req]").forEach((i) => { i.dataset.req = 1; i.required = !collect; });
-      summary();
-    }
-  });
 
   function thankYou({ ref, name, email, total }) {
     Cart.clear();
@@ -70,7 +59,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ref, method: f.method,
+          ref,
           items: Cart.items,
           customer: { name, email: f.email, phone: f.phone, address1: f.address1, address2: f.address2, city: f.city, postcode: f.postcode, notes: f.notes },
         }),

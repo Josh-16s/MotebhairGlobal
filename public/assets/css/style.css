@@ -254,12 +254,6 @@ body.cart-open .drawer-bg { opacity: 1; pointer-events: auto; }
 label.f span { display: block; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .4rem; color: var(--ink-soft); }
 label.f input, label.f select, label.f textarea { width: 100%; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); }
 label.f input:focus, label.f textarea:focus, label.f select:focus { outline: none; border-color: var(--gold); background: var(--white); }
-.radio-cards { display: grid; gap: .7rem; }
-.radio-card { display: flex; gap: .9rem; align-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 1rem; cursor: pointer; background: var(--cream); }
-.radio-card:has(input:checked) { border-color: var(--ink); background: var(--white); }
-.radio-card input { margin-top: .3rem; accent-color: var(--ink); }
-.radio-card b { display: block; font-weight: 500; }
-.radio-card small { color: var(--ink-soft); }
 .sum-line { display: grid; grid-template-columns: 56px 1fr auto; gap: .9rem; align-items: center; margin-bottom: 1rem; }
 .sum-line img { width: 56px; height: 70px; object-fit: cover; border-radius: 6px; }
 .sum-line small { display: block; color: var(--ink-soft); }
@@ -340,3 +334,5 @@ section[id] { scroll-margin-top: 70px; }
 .origin { font-size: .88rem; color: var(--ink-soft); }
 .split__img--product { background: #fff; aspect-ratio: 4/5; max-width: 460px; width: 100%; justify-self: center; }
 .hero__product { border-radius: 130px 130px var(--radius) var(--radius); aspect-ratio: 1000/1332; }
+
+@media (max-width: 480px) { .announce__more { display: none; } }

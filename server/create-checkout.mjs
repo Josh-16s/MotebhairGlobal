@@ -15,8 +15,10 @@ export default async (req) => {
 
   try {
     const c = body.customer || {};
-    const collect = body.method === "collect";
-    const fee = collect ? 0 : STORE.deliveryFee;
+    if (!clip(c.address1) || !clip(c.city) || !clip(c.postcode)) {
+      return json({ error: "Please enter your UK delivery address." }, 400);
+    }
+    const fee = STORE.deliveryFee;
     const origin = new URL(req.url).origin;
     const ref = clip(body.ref, 20);
 
@@ -24,11 +26,11 @@ export default async (req) => {
     const details = {
       order_ref: ref,
       items: clip(items, 480),
-      fulfilment: collect ? "COLLECT from the lounge" : "UK delivery",
+      fulfilment: "UK delivery",
       customer_name: clip(c.name),
       customer_email: clip(c.email),
       customer_phone: clip(c.phone, 40),
-      delivery_address: collect ? "" : clip([c.address1, c.address2, c.city, c.postcode].map((v) => clip(v)).filter(Boolean).join(", "), 480),
+      delivery_address: clip([c.address1, c.address2, c.city, c.postcode].map((v) => clip(v)).filter(Boolean).join(", "), 480),
       notes: clip(c.notes, 480),
     };
 
@@ -39,24 +41,20 @@ export default async (req) => {
       success_url: `${origin}/checkout.html?paid={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/checkout.html?cancelled=1`,
       "shipping_options[0][shipping_rate_data][type]": "fixed_amount",
-      "shipping_options[0][shipping_rate_data][display_name]": collect ? "Collect from the lounge (Bradford)" : "UK delivery",
+      "shipping_options[0][shipping_rate_data][display_name]": fee ? "UK delivery" : "Free UK delivery",
       "shipping_options[0][shipping_rate_data][fixed_amount][amount]": String(Math.round(fee * 100)),
       "shipping_options[0][shipping_rate_data][fixed_amount][currency]": "gbp",
-      "payment_intent_data[description]": clip(`Moteb order ${ref}: ${items} (${collect ? "collection" : "UK delivery"})`, 500),
+      "payment_intent_data[description]": clip(`Moteb order ${ref}: ${items} (UK delivery)`, 500),
       // Stripe emails the customer a receipt here for real (live) payments
       "payment_intent_data[receipt_email]": clip(c.email),
+      "payment_intent_data[shipping][name]": clip(c.name),
+      "payment_intent_data[shipping][phone]": clip(c.phone, 40),
+      "payment_intent_data[shipping][address][line1]": clip(c.address1),
+      "payment_intent_data[shipping][address][line2]": clip(c.address2),
+      "payment_intent_data[shipping][address][city]": clip(c.city),
+      "payment_intent_data[shipping][address][postal_code]": clip(c.postcode, 12),
+      "payment_intent_data[shipping][address][country]": "GB",
     };
-    if (!collect) {
-      Object.assign(form, {
-        "payment_intent_data[shipping][name]": clip(c.name),
-        "payment_intent_data[shipping][phone]": clip(c.phone, 40),
-        "payment_intent_data[shipping][address][line1]": clip(c.address1),
-        "payment_intent_data[shipping][address][line2]": clip(c.address2),
-        "payment_intent_data[shipping][address][city]": clip(c.city),
-        "payment_intent_data[shipping][address][postal_code]": clip(c.postcode, 12),
-        "payment_intent_data[shipping][address][country]": "GB",
-      });
-    }
     for (const [k, v] of Object.entries(details)) {
       if (v) form[`metadata[${k}]`] = form[`payment_intent_data[metadata][${k}]`] = v;
     }

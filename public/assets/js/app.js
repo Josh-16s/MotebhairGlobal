@@ -31,7 +31,7 @@
     set(i, qty) { if (qty < 1) this.items.splice(i, 1); else this.items[i].qty = Math.min(qty, 999); this.save(); },
     clear() { this.items = []; this.save(); },
   };
-  const delivery = (sub, method) => (method === "collect" || sub === 0 ? 0 : S.deliveryFee);
+  const delivery = (sub) => (sub === 0 ? 0 : S.deliveryFee);
   window.Moteb = { Cart, money, esc, byId, delivery };
 
   /* ---------- Cart drawer ---------- */
@@ -69,7 +69,7 @@
       const sub = Cart.subtotal();
       foot.innerHTML = `
         <div class="row"><span>Subtotal</span><b>${money(sub)}</b></div>
-        <p class="note"><b>Free UK delivery.</b> Secure payment by card, Apple Pay or Google Pay.</p>
+        <p class="note"><b>Free delivery within the UK.</b> Secure payment by card, Apple Pay or Google Pay.</p>
         <a class="btn btn--block" href="checkout.html">Checkout</a>`;
     }
     if (typeof window.onCartChange === "function") window.onCartChange();
@@ -149,7 +149,7 @@
           ${p.details ? `<ul class="ticks">${p.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
           ${p.origin ? `<p class="origin">${esc(p.origin)}</p>` : ""}
           <div class="info">
-            <details><summary>Delivery</summary><p>Orders are packed within 1–2 working days. UK delivery is free. You can also collect from our Bradford lounge.</p></details>
+            <details><summary>Delivery</summary><p>Orders are packed within 1–2 working days. Delivery within the UK is free.</p></details>
             <details><summary>Secure payment</summary><p>Pay by card, Apple Pay or Google Pay through Stripe's secure checkout. Your card details never touch our website.</p></details>
             <details><summary>Returns</summary><p>Unopened, unused items can be returned within 14 days. For hygiene reasons we can't accept returns on opened hair or used products unless faulty.</p></details>
           </div>
@@ -174,7 +174,6 @@
   /* ---------- Contact links from settings ---------- */
   function fillContacts() {
     $$("[data-email]").forEach((a) => { a.href = "mailto:" + S.orderEmail; if (!a.textContent.trim()) a.textContent = S.orderEmail; });
-    $$("[data-address]").forEach((a) => (a.textContent = S.address));
     $$("[data-whatsapp]").forEach((a) => S.whatsapp ? (a.href = "https://wa.me/" + S.whatsapp) : a.closest("[data-optional]")?.remove());
     $$("[data-instagram]").forEach((a) => S.instagram ? (a.href = S.instagram) : a.closest("[data-optional]")?.remove());
     $$("[data-tiktok]").forEach((a) => S.tiktok ? (a.href = S.tiktok) : a.closest("[data-optional]")?.remove());

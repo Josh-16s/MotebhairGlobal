@@ -12,8 +12,7 @@ window.STORE = {
   // Leave empty to hide the WhatsApp buttons.
   whatsapp: "",
   instagram: "",   // e.g. "https://instagram.com/yourhandle"
-  tiktok: "",      // e.g. "https://tiktok.com/@yourhandle"
-  address: "Ground Floor, Latitude, 5 Nelson Street, Bradford BD1 5AX",
+  tiktok: "https://www.tiktok.com/@moteb.moisturizin",
   currency: "GBP",
   deliveryFee: 0,             // UK delivery is free
 };

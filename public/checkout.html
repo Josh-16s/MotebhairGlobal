@@ -13,7 +13,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="announce">Free UK delivery &nbsp;·&nbsp; Developed in the UK</div>
+<div class="announce">Free delivery within the UK<span class="announce__more"> &nbsp;·&nbsp; Developed in the UK</span></div>
 <header class="header">
   <div class="wrap header__in">
     <div>
@@ -50,11 +50,8 @@
         </fieldset>
         <fieldset class="fieldset">
           <legend>Delivery</legend>
-          <div class="radio-cards" style="margin-bottom:1.2rem">
-            <label class="radio-card"><input type="radio" name="method" value="delivery" checked><span><b>UK delivery</b><small data-deliv-note></small></span></label>
-            <label class="radio-card"><input type="radio" name="method" value="collect"><span><b>Collect from the lounge — free</b><small data-address></small></span></label>
-          </div>
-          <div class="fields" data-address-fields>
+          <p class="muted" style="margin:0 0 1.2rem"><b>Delivery within the UK:</b> <span data-deliv-note>Free</span></p>
+          <div class="fields">
             <label class="f full"><span>Address</span><input name="address1" required autocomplete="address-line1"></label>
             <label class="f full"><span>Flat, suite, etc. (optional)</span><input name="address2" autocomplete="address-line2"></label>
             <label class="f"><span>Town / City</span><input name="city" required autocomplete="address-level2"></label>
@@ -63,7 +60,7 @@
         </fieldset>
         <fieldset class="fieldset">
           <legend>Anything else?</legend>
-          <label class="f"><span>Order notes (optional)</span><textarea name="notes" rows="3" placeholder="Colour preferences, how many strands you need, a date you need it by…"></textarea></label>
+          <label class="f"><span>Order notes (optional)</span><textarea name="notes" rows="3" placeholder="For example, where to leave your parcel"></textarea></label>
         </fieldset>
         <input type="checkbox" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
         <button class="btn btn--block" type="submit">Continue to payment</button>
@@ -77,7 +74,7 @@
 <footer class="footer">
   <div class="wrap">
     <div class="footer__grid">
-      <div><a class="logo" href="index.html"><b>MOTEB</b><small>Global Hair Lounge</small></a><p data-address></p></div>
+      <div><a class="logo" href="index.html"><b>MOTEB</b><small>Global Hair Lounge</small></a><p>Free delivery within the UK.</p></div>
       <div><h4>Shop</h4><ul><li><a href="index.html#buy">Rose Hair Spray</a></li><li><a href="index.html#benefits">Benefits</a></li><li><a href="index.html#how">How to use</a></li></ul></div>
       <div><h4>Help</h4><ul><li><a href="index.html#faq">FAQ &amp; delivery</a></li><li><a data-email href="#">Email us</a></li><li data-optional><a data-whatsapp target="_blank" rel="noopener">WhatsApp</a></li><li data-optional><a data-instagram target="_blank" rel="noopener">Instagram</a></li><li data-optional><a data-tiktok target="_blank" rel="noopener">TikTok</a></li></ul></div>
     </div>
