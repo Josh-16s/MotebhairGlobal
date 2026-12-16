@@ -87,7 +87,7 @@
     <article class="card reveal">
       <a class="card__img" href="product.html?id=${p.id}">
         <img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy" width="500" height="625">
-        ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
+        ${p.inStock === false || p.badge ? `<span class="badge">${p.inStock === false ? "Sold out" : esc(p.badge)}</span>` : ""}
         <span class="card__quick"><span class="btn btn--light btn--block">${p.options ? "Choose options" : "View product"}</span></span>
       </a>
       <div class="card__meta"><span class="card__cat">${esc(p.category)}</span><span class="price">${priceHTML(p)}</span></div>
@@ -144,7 +144,7 @@
           <span class="opt-label">Quantity</span>
           <div class="buy-row">
             <div class="qty"><button data-pq="-1" aria-label="Decrease">−</button><input value="1" data-pqi inputmode="numeric" aria-label="Quantity"><button data-pq="1" aria-label="Increase">+</button></div>
-            <button class="btn" data-add>Add to bag</button>
+            <button class="btn" data-add${p.inStock === false ? " disabled" : ""}>${p.inStock === false ? "Sold out" : "Add to bag"}</button>
           </div>
           ${p.details ? `<ul class="ticks">${p.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
           ${p.origin ? `<p class="origin">${esc(p.origin)}</p>` : ""}
@@ -177,6 +177,7 @@
     $$("[data-whatsapp]").forEach((a) => S.whatsapp ? (a.href = "https://wa.me/" + S.whatsapp) : a.closest("[data-optional]")?.remove());
     $$("[data-instagram]").forEach((a) => S.instagram ? (a.href = S.instagram) : a.closest("[data-optional]")?.remove());
     $$("[data-tiktok]").forEach((a) => S.tiktok ? (a.href = S.tiktok) : a.closest("[data-optional]")?.remove());
+    $$("[data-handle]").forEach((a) => (a.textContent = S.tiktok.match(/@[^/?]+/)?.[0] || "Follow us"));
     $$("[data-year]").forEach((y) => (y.textContent = new Date().getFullYear()));
     $$("[data-from-price]").forEach((y) => (y.textContent = money(P[0].price)));
   }

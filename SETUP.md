@@ -38,13 +38,22 @@ The domain can stay at Squarespace.
 3. Back in Render, press **Verify**. The secure padlock is added automatically.
 
 ## 5. Take real payments
-1. In Render → **Environment**, replace the test key with the live key (starts `sk_live_`).
+1. In Render → **Environment**, replace the test key with the live key (starts `sk_live_` or `rk_live_`).
 2. Place one small real order and refund it in Stripe.
 3. Cancel the old Squarespace **website plan** only. Keep the **domain registration**.
 
-## Changing prices or details
-Edit `public/assets/js/products.js` and push the change. Render updates the site automatically,
-and the pages and Stripe both use the new price.
+## The dashboard
+Open `/admin` on the website to see sales, visits and orders, and to change the price, stock, main texts and contact links.
+
+**Switch it on:** in Render → **Environment**, add `ADMIN_PASSWORD` with a long password (12 characters or more) and save.
+Until that is set, nobody can sign in. Changing it signs everyone out.
+
+- Settings and daily visit counts are kept in Stripe on an archived product called "Website settings (do not delete)".
+- Once something has been saved in the dashboard, it wins over the values in `public/assets/js/products.js`.
+- Sales and orders are read from Stripe. Visits are counted without cookies and no personal details are kept.
+
+## Changing anything else
+Edit the files in `public/` and push the change. Render updates the site automatically.
 
 ## How an order works
 - The customer enters their details, pays on Stripe's page, then returns to a thank-you page.

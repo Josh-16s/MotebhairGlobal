@@ -1,5 +1,6 @@
 // POST /api/create-checkout  → creates a Stripe Checkout page and returns its URL
 import { STORE, priceItems, json, stripe } from "./store.mjs";
+import { ensureLoaded } from "./settings.mjs";
 
 const clip = (v, n = 200) => String(v ?? "").trim().slice(0, n);
 
@@ -9,6 +10,12 @@ export default async (req) => {
 
   let body;
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
+
+  // Never charge until the price saved in the dashboard is known
+  try { await ensureLoaded(); } catch (e) {
+    console.error("Settings unavailable at checkout:", e.message);
+    return json({ error: "payment-unavailable" }, 502);
+  }
 
   let lines;
   try { lines = priceItems(body?.items); } catch (e) { return json({ error: e.message }, 400); }

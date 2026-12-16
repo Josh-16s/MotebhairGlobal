@@ -10,6 +10,7 @@ export function priceItems(items) {
   return items.map((it) => {
     const p = PRODUCTS.find((x) => x.id === it.id);
     if (!p) throw new Error("A product in your bag is no longer available.");
+    if (p.inStock === false) throw new Error(`Sorry, ${p.name} is sold out at the moment.`);
     const qty = Math.floor(Number(it.qty));
     if (!(qty >= 1 && qty <= 99)) throw new Error("Please check the quantities in your bag.");
     let unit = p.price, label = p.name;
@@ -35,6 +36,6 @@ export async function stripe(path, { method = "GET", form } = {}) {
     body: form ? new URLSearchParams(form).toString() : undefined,
   });
   const data = await res.json();
-  if (!res.ok) throw Object.assign(new Error(data?.error?.message || "Stripe error"), { param: data?.error?.param });
+  if (!res.ok) throw Object.assign(new Error(data?.error?.message || "Stripe error"), { param: data?.error?.param, code: data?.error?.code });
   return data;
 }
