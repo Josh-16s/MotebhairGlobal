@@ -45,6 +45,8 @@
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(order),
+      keepalive: true, // carry on sending if the customer leaves the page
+      signal: AbortSignal.timeout(40000),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || String(data.success) !== "true") throw new Error(data.message || "Send failed");
@@ -162,14 +164,15 @@
       root.innerHTML = `<div class="done"><h1>We couldn't confirm your payment</h1><p class="muted">If you were charged, don't worry: email us at <a data-email href="mailto:${esc(S.orderEmail)}" style="text-decoration:underline">${esc(S.orderEmail)}</a> and we'll sort it out.</p><a class="btn" href="checkout.html">Back to checkout</a></div>`;
       return;
     }
-    // Email the paid order to the shop once (Stripe also sends its own payment notification)
-    if (pending && sessionStorage.getItem("moteb_sent") !== id) {
-      const o = { ...pending.order, _subject: `PAID order ${st.ref || pending.ref} — ${pending.order["Customer name"]} — ${money(st.total)}`, Payment: `PAID by card via Stripe (${st.payment || id})`, Total: money(st.total) };
-      try { await emailOrder(o); sessionStorage.setItem("moteb_sent", id); } catch {}
-    }
     sessionStorage.removeItem("moteb_pending");
     history.replaceState(null, "", "checkout.html");
     thankYou({ ref: st.ref || pending?.ref || "", name: pending?.first, email: st.email || pending?.email, total: st.total, paid: true });
+    // Email the paid order to the shop in the background, so a slow email service never holds up the customer.
+    // The order is also saved in Stripe, whatever happens here.
+    if (pending && sessionStorage.getItem("moteb_sent") !== id) {
+      const o = { ...pending.order, _subject: `PAID order ${st.ref || pending.ref} — ${pending.order["Customer name"]} — ${money(st.total)}`, Payment: `PAID by card via Stripe (${st.payment || id})`, Total: money(st.total) };
+      try { await emailOrder(o); sessionStorage.setItem("moteb_sent", id); } catch (err) { console.warn("Order email not confirmed:", err.message); }
+    }
   }
 
   summary();

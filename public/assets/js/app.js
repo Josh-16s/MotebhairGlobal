@@ -162,7 +162,7 @@
       if (th) { $("[data-main]", el).src = p.images[+th.dataset.th]; $$("[data-th]", el).forEach((b) => b.setAttribute("aria-pressed", b === th)); }
       const q = e.target.closest("[data-pq]");
       if (q) { qty = Math.max(1, qty + +q.dataset.pq); $("[data-pqi]", el).value = qty; }
-      if (e.target.closest("[data-add]")) { Cart.add(p.id, opt ? opt.label : null, qty); toast("Added to your bag"); openCart(); }
+      if (e.target.closest("[data-add]")) { Cart.add(p.id, opt ? opt.label : null, qty); openCart(); }
     });
     $("[data-pqi]", el).addEventListener("change", (e) => { qty = Math.max(1, parseInt(e.target.value) || 1); e.target.value = qty; });
   }
