@@ -1,0 +1,7 @@
+{
+  "name": "moteb-global-hair-lounge",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "start": "node server/index.mjs" },
+  "engines": { "node": ">=22" }
+}

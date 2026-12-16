@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: moteb-global-hair-lounge
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: STRIPE_SECRET_KEY
+        sync: false # typed in privately on Render, never saved in the code

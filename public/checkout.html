@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout — Moteb Global Hair Lounge</title>
+  <meta name="description" content="Place your order with Moteb Global Hair Lounge.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%233b1a12'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23d8ae5f' font-family='Georgia'>M</text></svg>">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="announce">Free UK delivery &nbsp;·&nbsp; Developed in the UK</div>
+<header class="header">
+  <div class="wrap header__in">
+    <div>
+      <button class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html#buy">Shop</a>
+        <a href="index.html#benefits">Benefits</a>
+        <a href="index.html#ingredients">Ingredients</a>
+        <a href="index.html#how">How to use</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </div>
+    <a class="logo" href="index.html" aria-label="Moteb Global Hair Lounge home"><b>MOTEB</b><small>Global Hair Lounge</small></a>
+    <div class="header__actions">
+      <button class="icon-btn" data-open-cart aria-label="Open bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span class="cart-count"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap" data-checkout>
+    <section class="page-head"><span class="eyebrow">Almost yours</span><h1>Checkout</h1><p class="muted">Enter your details, then pay securely on the next page.</p></section>
+    <div class="checkout">
+      <form class="panel" id="order-form" novalidate>
+        <fieldset class="fieldset">
+          <legend>Your details</legend>
+          <div class="fields">
+            <label class="f"><span>First name</span><input name="first_name" required autocomplete="given-name"></label>
+            <label class="f"><span>Last name</span><input name="last_name" required autocomplete="family-name"></label>
+            <label class="f"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+            <label class="f"><span>Phone</span><input name="phone" type="tel" required autocomplete="tel"></label>
+          </div>
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend>Delivery</legend>
+          <div class="radio-cards" style="margin-bottom:1.2rem">
+            <label class="radio-card"><input type="radio" name="method" value="delivery" checked><span><b>UK delivery</b><small data-deliv-note></small></span></label>
+            <label class="radio-card"><input type="radio" name="method" value="collect"><span><b>Collect from the lounge — free</b><small data-address></small></span></label>
+          </div>
+          <div class="fields" data-address-fields>
+            <label class="f full"><span>Address</span><input name="address1" required autocomplete="address-line1"></label>
+            <label class="f full"><span>Flat, suite, etc. (optional)</span><input name="address2" autocomplete="address-line2"></label>
+            <label class="f"><span>Town / City</span><input name="city" required autocomplete="address-level2"></label>
+            <label class="f"><span>Postcode</span><input name="postcode" required autocomplete="postal-code"></label>
+          </div>
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend>Anything else?</legend>
+          <label class="f"><span>Order notes (optional)</span><textarea name="notes" rows="3" placeholder="Colour preferences, how many strands you need, a date you need it by…"></textarea></label>
+        </fieldset>
+        <input type="checkbox" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
+        <button class="btn btn--block" type="submit">Continue to payment</button>
+        <p class="form-msg muted">You'll pay securely by card, Apple Pay or Google Pay on the next page, powered by Stripe.</p>
+      </form>
+      <aside class="panel summary"><h3>Order summary</h3><div data-summary></div></aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div><a class="logo" href="index.html"><b>MOTEB</b><small>Global Hair Lounge</small></a><p data-address></p></div>
+      <div><h4>Shop</h4><ul><li><a href="index.html#buy">Rose Hair Spray</a></li><li><a href="index.html#benefits">Benefits</a></li><li><a href="index.html#how">How to use</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="index.html#faq">FAQ &amp; delivery</a></li><li><a data-email href="#">Email us</a></li><li data-optional><a data-whatsapp target="_blank" rel="noopener">WhatsApp</a></li><li data-optional><a data-instagram target="_blank" rel="noopener">Instagram</a></li><li data-optional><a data-tiktok target="_blank" rel="noopener">TikTok</a></li></ul></div>
+    </div>
+    <div class="footer__base"><span>© <span data-year></span> Moteb Global Ltd. All rights reserved.</span><span>Developed in the UK. Manufactured in China.</span></div>
+  </div>
+</footer>
+
+<script src="assets/js/products.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/checkout.js"></script>
+</body>
+</html>
