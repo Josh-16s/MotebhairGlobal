@@ -49,6 +49,8 @@ Open `/admin` on the website to see sales, visits and orders, and to change the 
 Until that is set, nobody can sign in. Changing it signs everyone out.
 
 - Settings and daily visit counts are kept in Stripe on an archived product called "Website settings (do not delete)".
+- **Page text** changes are kept on a second archived product, "Website text (do not delete)". The original wording stays in the pages.
+- To make new wording editable, add `data-t="section.number"` to its tag (see `server/texts.mjs`). Never reuse or renumber existing names.
 - Once something has been saved in the dashboard, it wins over the values in `public/assets/js/products.js`.
 - Sales and orders are read from Stripe. Visits are counted without cookies and no personal details are kept.
 

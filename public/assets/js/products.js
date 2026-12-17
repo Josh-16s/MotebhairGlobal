@@ -15,6 +15,12 @@ window.STORE = {
   tiktok: "https://www.tiktok.com/@moteb.moisturizin",
   currency: "GBP",
   deliveryFee: 0,             // UK delivery is free
+  // Shown under the product
+  info: {
+    delivery: "Orders are packed within 1–2 working days. Delivery within the UK is free.",
+    payment: "Pay by card, Apple Pay or Google Pay through Stripe's secure checkout. Your card details never touch our website.",
+    returns: "Unopened bottles can be returned within 14 days. For hygiene reasons, opened products can only be returned if faulty.",
+  },
 };
 
 /* Each product:

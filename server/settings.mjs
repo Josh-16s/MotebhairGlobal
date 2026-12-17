@@ -2,6 +2,7 @@
 // They are kept on one hidden (inactive) product in Stripe, so no separate database is needed
 // and they survive restarts and new versions of the site.
 import { STORE, PRODUCTS, stripe } from "./store.mjs";
+import { fillText, loadTexts, productText } from "./texts.mjs";
 
 const ID = "moteb_site_settings";
 const PRODUCT = PRODUCTS[0];
@@ -82,10 +83,10 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 // Adds the saved settings to a page or to products.js as it is sent out.
 export function fillIn(name, source) {
   if (name === "products.js") {
-    return `${source}\n/* Saved from the dashboard */\nObject.assign(window.STORE, ${JSON.stringify(storePart(current))});\nObject.assign(window.PRODUCTS[0], ${JSON.stringify(productPart(current))});\n`;
+    return `${source}\n/* Saved from the dashboard */\nObject.assign(window.STORE, ${JSON.stringify(storePart(current))});\nObject.assign(window.PRODUCTS[0], ${JSON.stringify(productPart(current))});\n${productText()}`;
   }
   const values = { announcement: current.announcement, heroText: current.heroText, price: `£${current.price.toFixed(2)}` };
-  return source.replace(/(<(\w+)[^>]*\sdata-s="(\w+)"[^>]*>)[^<]*(<\/\2>)/g, (all, open, tag, key, close) =>
+  return fillText(source).replace(/(<(\w+)[^>]*\sdata-s="(\w+)"[^>]*>)[^<]*(<\/\2>)/g, (all, open, tag, key, close) =>
     Object.hasOwn(values, key) ? open + esc(values[key]) + close : all);
 }
 
@@ -194,8 +195,11 @@ export const saveVisits = () => inTurn(async () => {
 
 export function start() {
   const warn = (what) => (e) => console.error(`${what}:`, e.message);
-  const first = load().catch(warn("Could not load saved settings"));
-  const tick = async () => { await saveVisits().catch(warn("Could not save visits")); await load().catch(warn("Could not refresh settings")); };
+  const readAll = () => Promise.all([load(), loadTexts()]);
+  // If Stripe can't be reached when the site wakes up, keep trying until it can
+  const begin = () => readAll().catch((e) => { warn("Could not load saved settings")(e); setTimeout(begin, 15_000).unref(); });
+  const first = begin();
+  const tick = async () => { await saveVisits().catch(warn("Could not save visits")); await readAll().catch(warn("Could not refresh settings")); };
   setInterval(tick, 5 * 60_000).unref();
   return first;
 }

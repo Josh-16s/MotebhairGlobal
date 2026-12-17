@@ -30,6 +30,7 @@
       <button type="button" data-tab="overview" aria-pressed="true">Overview</button>
       <button type="button" data-tab="orders" aria-pressed="false">Orders</button>
       <button type="button" data-tab="edit" aria-pressed="false">Edit site</button>
+      <button type="button" data-tab="text" aria-pressed="false">Page text</button>
     </nav>
     <span class="abar__links"><a href="/" target="_blank" rel="noopener">View site</a><button type="button" id="logout">Sign out</button></span>
   </div></header>
@@ -76,6 +77,16 @@
           <label class="f"><span>TikTok link (optional)</span><input name="tiktok"></label>
           <label class="f"><span>Instagram link (optional)</span><input name="instagram"></label>
         </div>
+        <div class="savebar"><p class="form-msg" role="status"></p><button class="btn" type="submit" disabled>Save changes</button></div>
+      </form>
+    </section>
+
+    <section data-view="text" hidden>
+      <div class="ahead"><h1>Page text</h1></div>
+      <p class="muted intro">Open a section, change the wording, then press Save. Leave a box empty to hide that text on the site. Put two stars around words to make them bold, like **this**. The main introduction, top banner and product description are under “Edit site”.</p>
+      <form id="text-form" novalidate>
+        <p class="notice" id="text-load" hidden></p>
+        <div id="text-sections"></div>
         <div class="savebar"><p class="form-msg" role="status"></p><button class="btn" type="submit" disabled>Save changes</button></div>
       </form>
     </section>

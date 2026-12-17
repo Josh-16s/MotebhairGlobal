@@ -53,7 +53,7 @@
 .order dt { color: var(--ink-soft); }
 .order dd { margin: 0; }
 .refund { color: #a3202f; }
-#edit-form { display: grid; gap: 1rem; max-width: 46rem; }
+#edit-form, #text-form { display: grid; gap: 1rem; max-width: 46rem; }
 #edit-form .panel { display: grid; gap: 1.2rem; }
 #edit-form .f small, .check small { display: block; color: var(--ink-soft); font-size: .88rem; text-transform: none; letter-spacing: 0; }
 .short { max-width: 10rem; }
@@ -72,3 +72,11 @@
   .order dl { grid-template-columns: 1fr; gap: .1rem; }
   .order dd { margin-bottom: .6rem; }
 }
+.intro { max-width: 46rem; }
+#text-sections { display: grid; gap: .7rem; }
+.admin .tsec { padding: 0; }
+.tsec summary { padding: 1rem 1.5rem; cursor: pointer; font-weight: 500; }
+.tsec > div { display: grid; gap: 1.1rem; padding: .3rem 1.5rem 1.5rem; }
+.tsec textarea { resize: none; overflow: hidden; }
+.undo { background: none; border: 0; padding: .3rem 0; font-size: .88rem; color: var(--ink-soft); text-decoration: underline; }
+@media (max-width: 760px) { .tabs button { font-size: .95rem; } }

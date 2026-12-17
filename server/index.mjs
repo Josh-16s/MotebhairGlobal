@@ -12,7 +12,7 @@ import { countVisit, fillIn, saveVisits, start } from "./settings.mjs";
 
 const PUBLIC = fileURLToPath(new URL("../public", import.meta.url));
 const PORT = process.env.PORT || 3000;
-const MAX_BODY = 20_000;
+const MAX_BODY = 20_000, MAX_ADMIN_BODY = 200_000;
 const API = { "/api/create-checkout": createCheckout, "/api/checkout-status": checkoutStatus };
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -38,12 +38,12 @@ function send(res, status, body, headers = {}) {
   res.end(body);
 }
 
-async function readBody(req) {
+async function readBody(req, max = MAX_BODY) {
   const chunks = [];
   let size = 0;
   for await (const c of req) {
     size += c.length;
-    if (size > MAX_BODY) return null;
+    if (size > max) return null;
     chunks.push(c);
   }
   return Buffer.concat(chunks);
@@ -57,7 +57,7 @@ async function handleApi(handler, req, res, url) {
 }
 
 async function handleAdmin(req, res, url, path) {
-  const body = req.method === "POST" ? await readBody(req) : undefined;
+  const body = req.method === "POST" ? await readBody(req, MAX_ADMIN_BODY) : undefined;
   if (body === null) return send(res, 413, '{"error":"Request too large"}', { "Content-Type": "application/json", Connection: "close" });
   const ip = req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"]?.split(",").at(-1).trim() || req.socket.remoteAddress;
   const reply = await admin({ method: req.method, path, body: body?.toString(), headers: req.headers, url, ip });

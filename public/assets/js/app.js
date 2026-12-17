@@ -146,12 +146,10 @@
             <div class="qty"><button data-pq="-1" aria-label="Decrease">−</button><input value="1" data-pqi inputmode="numeric" aria-label="Quantity"><button data-pq="1" aria-label="Increase">+</button></div>
             <button class="btn" data-add${p.inStock === false ? " disabled" : ""}>${p.inStock === false ? "Sold out" : "Add to bag"}</button>
           </div>
-          ${p.details ? `<ul class="ticks">${p.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
+          ${p.details?.length ? `<ul class="ticks">${p.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
           ${p.origin ? `<p class="origin">${esc(p.origin)}</p>` : ""}
           <div class="info">
-            <details><summary>Delivery</summary><p>Orders are packed within 1–2 working days. Delivery within the UK is free.</p></details>
-            <details><summary>Secure payment</summary><p>Pay by card, Apple Pay or Google Pay through Stripe's secure checkout. Your card details never touch our website.</p></details>
-            <details><summary>Returns</summary><p>Unopened, unused items can be returned within 14 days. For hygiene reasons we can't accept returns on opened hair or used products unless faulty.</p></details>
+            ${[["Delivery", S.info.delivery], ["Secure payment", S.info.payment], ["Returns", S.info.returns]].filter(([, v]) => v).map(([k, v]) => `<details><summary>${k}</summary><p>${esc(v)}</p></details>`).join("")}
           </div>
         </div>
       </div>`;

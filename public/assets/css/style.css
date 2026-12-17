@@ -320,11 +320,9 @@ section[id] { scroll-margin-top: 70px; }
 .ingredient h3 small { display: block; font-family: var(--sans); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); margin-top: .4rem; }
 .ingredient p { margin: 0; }
 @media (max-width: 760px) { .ingredients { grid-template-columns: 1fr; } }
-.steps { grid-template-columns: repeat(5, 1fr); gap: 1.2rem; }
-.step { padding: 0; }
+.steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem 1.5rem; }
+.step { flex: 1 1 200px; max-width: 320px; padding: 0; }
 .step h3 { font-size: 1.4rem; }
-@media (max-width: 960px) { .steps { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 560px) { .steps { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- Gallery, origin line, product split ---------- */
 .thumbs { display: flex; gap: .7rem; }
@@ -336,3 +334,11 @@ section[id] { scroll-margin-top: 70px; }
 .hero__product { border-radius: 130px 130px var(--radius) var(--radius); aspect-ratio: 1000/1332; }
 
 @media (max-width: 480px) { .announce__more { display: none; } }
+
+/* Text left blank in the dashboard is hidden, and so is a card with nothing left in it */
+[data-t][hidden], .section:has([data-t]):not(:has([data-t]:not([hidden]))), [data-card]:not(:has([data-t]:not([hidden]))) { display: none !important; }
+.step { counter-increment: s; }
+.step > span::before { content: counter(s); }
+.benefits { counter-reset: b; }
+.benefit { counter-increment: b; }
+.benefit__n::before { content: counter(b, decimal-leading-zero); }

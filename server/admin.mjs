@@ -2,6 +2,7 @@
 import { createHmac, createHash, timingSafeEqual } from "node:crypto";
 import { json } from "./store.mjs";
 import { DEFAULTS, ensureLoaded, getSettings, saveSettings } from "./settings.mjs";
+import { getTexts, loadTexts, saveTexts } from "./texts.mjs";
 import { metrics } from "./metrics.mjs";
 
 const COOKIE = "moteb_admin";
@@ -59,6 +60,10 @@ export default async function admin({ method, path, body, headers, url, ip }) {
     if (path === "settings") {
       await ensureLoaded();
       return json({ settings: method === "POST" ? await saveSettings(data) : getSettings(), original: DEFAULTS });
+    }
+    if (path === "texts") {
+      if (method === "GET") await loadTexts();
+      return json({ sections: method === "POST" ? await saveTexts(data) : getTexts() });
     }
     if (path === "metrics" && method === "GET") return json(await metrics());
   } catch (e) {

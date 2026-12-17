@@ -6,7 +6,7 @@
   const pounds = (pence) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(pence / 100);
   const num = (n) => n.toLocaleString("en-GB");
   const form = $("#edit-form"), saveBtn = $("[type=submit]", form), saveMsg = $(".form-msg", form);
-  let data = null, range = 30, saved = "";
+  let texts = null, data = null, range = 30, saved = "";
 
   async function api(path, body) {
     let res;
@@ -39,16 +39,16 @@
     btn.disabled = false;
   });
   $("#logout").addEventListener("click", async () => {
-    if (isChanged() && !confirm("You have unsaved changes. Sign out anyway?")) return;
+    if (unsaved() && !confirm("You have unsaved changes. Sign out anyway?")) return;
     try { await api("logout", {}); } catch (e) { if (e.status !== 401) return alert(e.message); }
-    saved = snapshot(); location.reload();
+    leaving = true; location.reload();
   });
 
   /* ---------- Tabs ---------- */
   $$("[data-tab]").forEach((b) => b.addEventListener("click", () => {
     $$("[data-tab]").forEach((x) => x.setAttribute("aria-pressed", x === b));
     $$("[data-view]").forEach((v) => (v.hidden = v.dataset.view !== b.dataset.tab));
-    if (b.dataset.tab !== "edit") loadMetrics();
+    if (b.dataset.tab === "text") { if (!texts) loadTexts(); } else if (b.dataset.tab !== "edit") loadMetrics();
     scrollTo(0, 0);
   }));
   $$("[data-range]").forEach((b) => b.addEventListener("click", () => {
@@ -155,6 +155,7 @@
   }
 
   /* ---------- Editing ---------- */
+  const SIGNED_OUT = "You've been signed out, so this wasn't saved. Open the dashboard in a new tab, sign in, then press Save here again.";
   const values = () => ({ ...Object.fromEntries(new FormData(form)), inStock: form.inStock.checked });
   const snapshot = () => JSON.stringify(values());
   const isChanged = () => Boolean(saved) && snapshot() !== saved;
@@ -175,10 +176,57 @@
       saveMsg.className = "form-msg ok"; saveMsg.textContent = "Saved. Your changes are live.";
     } catch (err) {
       saveBtn.disabled = false; saveMsg.className = "form-msg err";
-      saveMsg.textContent = err.status === 401 ? "You've been signed out, so this wasn't saved. Open the dashboard in a new tab, sign in, then press Save here again." : err.message;
+      saveMsg.textContent = err.status === 401 ? SIGNED_OUT : err.message;
     }
   });
-  addEventListener("beforeunload", (e) => { if (isChanged()) e.preventDefault(); });
+
+  /* ---------- Page text ---------- */
+  const textForm = $("#text-form"), textBtn = $("[type=submit]", textForm), textMsg = $(".form-msg", textForm);
+  const boxes = () => $$("textarea", textForm);
+  const textEdits = () => Object.fromEntries(boxes().filter((t) => t.value !== texts[t.name].text).map((t) => [t.name, t.value]));
+  const grow = (t) => { t.style.height = "auto"; t.style.height = `${t.scrollHeight + 2}px`; };
+
+  function fillTexts(sections) {
+    const opened = new Set($$("details[open]", textForm).map((d) => d.dataset.title));
+    texts = Object.fromEntries(sections.flatMap((s) => s.fields.map((f) => [f.key, f])));
+    const field = (f) => `<div class="tfield"><label class="f"><span>${esc(f.label)}</span><textarea name="${f.key}" maxlength="1000" rows="1">${esc(f.text)}</textarea></label><button type="button" class="undo" data-undo="${f.key}"${f.text === f.original ? " hidden" : ""}>Put back the original</button></div>`;
+    $("#text-sections").innerHTML = sections.map((s) => `<details class="panel tsec" data-title="${esc(s.title)}"${opened.has(s.title) ? " open" : ""}><summary>${esc(s.title)}</summary><div>${s.fields.map(field).join("")}</div></details>`).join("");
+    $$("details[open] textarea", textForm).forEach(grow);
+  }
+  async function loadTexts() {
+    const note = $("#text-load");
+    try { fillTexts((await api("texts")).sections); note.hidden = true; }
+    catch (e) { if (e.status === 401) return showLogin("Please sign in again."); note.textContent = e.message; note.hidden = false; }
+  }
+  function textChanged(t) {
+    grow(t);
+    $(`[data-undo="${t.name}"]`, textForm).hidden = t.value === texts[t.name].original;
+    const n = Object.keys(textEdits()).length;
+    textBtn.disabled = !n; textMsg.className = "form-msg muted"; textMsg.textContent = n ? `${n} unsaved change${n === 1 ? "" : "s"}.` : "";
+  }
+  textForm.addEventListener("toggle", (e) => { if (e.target.open) $$("textarea", e.target).forEach(grow); }, true);
+  textForm.addEventListener("input", (e) => textChanged(e.target));
+  textForm.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-undo]"); if (!b) return;
+    const t = textForm.elements[b.dataset.undo]; t.value = texts[b.dataset.undo].original; textChanged(t); t.focus();
+  });
+  textForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const edits = textEdits(); if (!Object.keys(edits).length) return;
+    textBtn.disabled = true; textMsg.className = "form-msg muted"; textMsg.textContent = "Saving…";
+    boxes().forEach((t) => (t.readOnly = true));
+    try {
+      fillTexts((await api("texts", edits)).sections);
+      textMsg.className = "form-msg ok"; textMsg.textContent = "Saved. Your changes are live.";
+    } catch (err) {
+      textBtn.disabled = false; textMsg.className = "form-msg err"; textMsg.textContent = err.status === 401 ? SIGNED_OUT : err.message;
+    }
+    boxes().forEach((t) => (t.readOnly = false));
+  });
+
+  let leaving = false;
+  const unsaved = () => isChanged() || Boolean(texts && Object.keys(textEdits()).length);
+  addEventListener("beforeunload", (e) => { if (!leaving && unsaved()) e.preventDefault(); });
 
   open();
 })();
